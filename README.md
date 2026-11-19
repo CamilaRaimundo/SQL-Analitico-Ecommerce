@@ -175,12 +175,6 @@ Três defeitos reais foram encontrados pelos testes:
 - Dois bancos devolvem tipos diferentes para a mesma coluna: `NUMERIC` vira
   `Decimal` no PostgreSQL e `float` no DuckDB. O valor é o mesmo.
 
-## Uso de IA
-
-Este projeto foi estruturado com apoio de ferramentas de IA generativa.
-Modelagem, regras de negócio, revisão do código e conclusões foram revisadas e
-validadas por Camila Pereira Raimundo.
-
 ## Atribuição do dataset
 
 Olist and André Sionek, *Brazilian E-Commerce Public Dataset by Olist*,
