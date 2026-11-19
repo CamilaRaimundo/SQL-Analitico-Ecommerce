@@ -100,7 +100,18 @@ def gerar(pedidos: int = 50_000, semente: Semente | None = None) -> BaseEmEscala
     estados_das_pessoas = rng.choice(ESTADOS, size=pedidos, p=_normalizar(PESO_ESTADO))
 
     customer_ids = [f"cli{i:08d}" for i in range(pedidos)]
-    unique_ids = [f"pes{min(i, pessoas - 1):08d}" for i in range(pedidos)]
+    # Os primeiros pedidos sao de pessoas distintas; os restantes sao recompra
+    # de uma pessoa sorteada entre elas. O sorteio usa um gerador derivado so
+    # para isto, e assim o resto da base continua identico.
+    #
+    # A versao anterior fazia min(i, pessoas - 1), o que jogava todas as
+    # recompras numa pessoa so: uma cliente com centenas de pedidos e recompra
+    # medida de 0,01%, quando o parametro dizia 3%.
+    sorteio = semente.derivar("recompra").numpy()
+    unique_ids = [
+        f"pes{i:08d}" if i < pessoas else f"pes{int(sorteio.integers(0, pessoas)):08d}"
+        for i in range(pedidos)
+    ]
 
     customers = pd.DataFrame(
         {
@@ -155,7 +166,11 @@ def gerar(pedidos: int = 50_000, semente: Semente | None = None) -> BaseEmEscala
 
     status = rng.choice(STATUS, size=pedidos, p=_normalizar(PESO_STATUS))
     dias_ate_entregar = rng.gamma(shape=4.0, scale=3.0, size=pedidos)
-    folga_estimada = rng.normal(loc=12.0, scale=5.0, size=pedidos)
+    # Na Olist o prazo prometido fica em torno de 24 dias e a entrega real em
+    # torno de 12, por isso so cerca de 8% dos pedidos atrasam. Com a mesma
+    # media nos dois, quase metade atrasava. A forma do sorteio nao muda, so o
+    # centro e a dispersao, e o resto da base fica igual.
+    folga_estimada = rng.normal(loc=24.0, scale=7.0, size=pedidos)
 
     entregues = status == "delivered"
     orders = pd.DataFrame(

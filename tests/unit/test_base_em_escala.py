@@ -225,3 +225,28 @@ class TestCargaNoDuckDb:
         for consulta in listar():
             rodar_no_duckdb(conexao, consulta)
         conexao.close()
+
+
+class TestProporcoesDaOlist:
+    """Regressão: a recompra caía inteira numa pessoa só e o atraso passava
+    de 40%. As duas coisas distorciam qualquer análise feita sobre a base."""
+
+    @staticmethod
+    def _entregues():
+        from sql_ecommerce.infrastructure.base_em_escala import gerar
+
+        tabelas = gerar(5_000).tabelas
+        pedidos = tabelas["olist_orders"].merge(tabelas["olist_customers"], on="customer_id")
+        return pedidos[pedidos["order_status"] == "delivered"]
+
+    def test_recompra_fica_perto_de_tres_por_cento_e_espalhada(self):
+        por_pessoa = self._entregues().groupby("customer_unique_id").size()
+        assert 0.015 < (por_pessoa > 1).mean() < 0.05
+        assert por_pessoa.max() <= 5
+
+    def test_atraso_fica_na_ordem_de_grandeza_da_olist(self):
+        entregues = self._entregues()
+        atraso = (
+            entregues["order_delivered_customer_date"] > entregues["order_estimated_delivery_date"]
+        ).mean()
+        assert 0.03 < atraso < 0.2
