@@ -25,12 +25,15 @@ A base foi desenhada para exercitar o que cada consulta tem de dificil:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pandas as pd
+
+NOME_DE_TABELA = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 
 if TYPE_CHECKING:
     import duckdb
@@ -397,6 +400,10 @@ def carregar_no_duckdb(conexao: duckdb.DuckDBPyConnection) -> BaseDeTeste:
     """
     base = montar()
     for nome, df in base.como_dicionario().items():
+        # O nome vem das chaves fixas da base, não de entrada. A conferência é
+        # defesa em profundidade: identificador fora do padrão nunca chega ao SQL.
+        if not NOME_DE_TABELA.fullmatch(nome):
+            raise ValueError(f"nome de tabela inválido: {nome!r}")
         conexao.register(f"_{nome}", df)
-        conexao.execute(f"CREATE OR REPLACE TABLE {nome} AS SELECT * FROM _{nome}")
+        conexao.execute(f"CREATE OR REPLACE TABLE {nome} AS SELECT * FROM _{nome}")  # nosec B608
     return base

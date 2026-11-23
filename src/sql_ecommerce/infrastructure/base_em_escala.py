@@ -14,6 +14,7 @@ entregues, pouco mais de um item por pedido, e recompra baixa.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
@@ -22,6 +23,8 @@ import pandas as pd
 
 from shared.registro import obter
 from shared.semente import Semente
+
+NOME_DE_TABELA = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 
 if TYPE_CHECKING:
     import duckdb
@@ -294,8 +297,12 @@ def gerar(pedidos: int = 50_000, semente: Semente | None = None) -> BaseEmEscala
 
 def carregar_no_duckdb(conexao: duckdb.DuckDBPyConnection, base: BaseEmEscala) -> None:
     for nome, df in base.tabelas.items():
+        # O nome vem das chaves fixas da base, não de entrada. A conferência é
+        # defesa em profundidade: identificador fora do padrão nunca chega ao SQL.
+        if not NOME_DE_TABELA.fullmatch(nome):
+            raise ValueError(f"nome de tabela inválido: {nome!r}")
         conexao.register(f"_{nome}", df)
-        conexao.execute(f"CREATE OR REPLACE TABLE {nome} AS SELECT * FROM _{nome}")
+        conexao.execute(f"CREATE OR REPLACE TABLE {nome} AS SELECT * FROM _{nome}")  # nosec B608
 
 
 def carregar_no_postgres(motor: Engine, base: BaseEmEscala) -> None:
