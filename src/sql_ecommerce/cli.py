@@ -19,6 +19,7 @@ from rich.table import Table
 from sqlalchemy import text
 
 from shared.conexoes import banco_respondendo, motor_postgres
+from shared.execucao import atual, medir
 from shared.registro import configurar
 from shared.semente import Semente
 from sql_ecommerce.application.executor import (
@@ -63,6 +64,7 @@ def listar_consultas() -> None:
 
 
 @app.command()
+@medir("p3", "rodar")
 def rodar(
     numero: Annotated[int, typer.Argument(help="Número da consulta, de 1 a 25")],
     postgres: Annotated[
@@ -87,6 +89,7 @@ def rodar(
         df = rodar_no_duckdb(conexao, consulta)
         console.print("[dim]rodando na base de teste de 8 pedidos[/dim]\n")
 
+    atual().contar("devolvidas", len(df))
     if df.empty:
         console.print("[yellow]nenhuma linha devolvida[/yellow]")
         return
