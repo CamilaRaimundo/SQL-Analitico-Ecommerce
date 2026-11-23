@@ -139,3 +139,29 @@ class TestRemoverIndices:
         nomes = re.findall(r"CREATE INDEX IF NOT EXISTS (\w+)", sql)
         assert len(nomes) == 9
         assert "ix_orders_entregues" in nomes
+
+
+class TestDefesaDoMedidor:
+    """O medidor monta SQL com texto porque EXPLAIN e DDL não aceitam
+    parâmetro. Estes testes provam que só passa o formato permitido."""
+
+    def test_so_aceita_um_comando_de_leitura(self):
+        import pytest
+
+        from sql_ecommerce.application.otimizacao import ComandoRecusado, _so_leitura
+
+        assert _so_leitura("  SELECT 1;  ") == "SELECT 1"
+        assert _so_leitura("with x as (select 1) select * from x").startswith("with")
+        for perigoso in ("DELETE FROM pedidos", "SELECT 1; DROP TABLE pedidos", "drop table x"):
+            with pytest.raises(ComandoRecusado):
+                _so_leitura(perigoso)
+
+    def test_nome_de_indice_fora_do_padrao_e_recusado(self):
+        import pytest
+        from sqlalchemy import create_engine
+
+        from sql_ecommerce.application.otimizacao import ComandoRecusado, remover_indices
+
+        motor = create_engine("sqlite://")
+        with pytest.raises(ComandoRecusado):
+            remover_indices(motor, "CREATE INDEX IF NOT EXISTS Idx_Maiusculo ON t (c);")

@@ -21,6 +21,7 @@ Tres cuidados que separam uma medicao honesta de um numero bonito:
 
 from __future__ import annotations
 
+import re
 import statistics
 import time
 from dataclasses import dataclass
@@ -108,17 +109,37 @@ class Comparacao:
         return self.antes.usa_indice != self.depois.usa_indice
 
 
+IDENTIFICADOR = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
+LEITURA = re.compile(r"^\s*(select|with)\b", re.IGNORECASE)
+
+
+class ComandoRecusado(ValueError):
+    """SQL fora do formato que o medidor aceita."""
+
+
+def _so_leitura(sql: str) -> str:
+    """EXPLAIN não aceita parâmetro, então o texto entra no comando. Por isso só
+    passa um único comando de leitura: SELECT ou WITH, sem ponto e vírgula no
+    meio. As consultas vêm do catálogo versionado em sql/consultas, mas a
+    defesa fica no código, não na suposição de que a origem é confiável."""
+    limpo = sql.strip().rstrip(";").strip()
+    if not LEITURA.match(limpo) or ";" in limpo:
+        raise ComandoRecusado("o medidor só aceita um comando SELECT ou WITH")
+    return limpo
+
+
 def medir(motor: Engine, consulta: Consulta, repeticoes: int = REPETICOES) -> Medicao:
     """Roda a consulta com EXPLAIN ANALYZE e guarda tempo e plano."""
     tempos: list[float] = []
     plano = ""
+    leitura = _so_leitura(consulta.sql)
 
     with motor.connect() as conexao:
         for tentativa in range(repeticoes):
             inicio = time.perf_counter()
-            resultado = conexao.execute(
-                text(f"EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) {consulta.sql.rstrip().rstrip(';')}")
-            )
+            # Motivo: texto conferido por _so_leitura; EXPLAIN não aceita parâmetro.
+            # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
+            resultado = conexao.execute(text(f"EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) {leitura}"))
             linhas = [linha[0] for linha in resultado.fetchall()]
             decorrido = (time.perf_counter() - inicio) * 1000
             if tentativa == 0 and DESCARTAR_PRIMEIRA and repeticoes > 1:
@@ -149,12 +170,17 @@ def remover_indices(motor: Engine, sql: str) -> int:
     Extrai o nome de cada indice do proprio script de criacao, em vez de
     manter uma segunda lista que alguem esqueceria de atualizar.
     """
-    import re
-
     nomes = re.findall(r"CREATE INDEX IF NOT EXISTS (\w+)", sql)
+    invalidos = [nome for nome in nomes if not IDENTIFICADOR.match(nome)]
+    if invalidos:
+        raise ComandoRecusado(f"nome de índice fora do padrão: {invalidos}")
     with motor.begin() as conexao:
+        citar = conexao.dialect.identifier_preparer.quote
         for nome in nomes:
-            conexao.execute(text(f"DROP INDEX IF EXISTS {nome}"))
+            # Motivo: DDL não aceita parâmetro; o nome passou pela lista de
+            # permissões acima e ainda é citado pelo dialeto do banco.
+            # nosemgrep: python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text
+            conexao.execute(text(f"DROP INDEX IF EXISTS {citar(nome)}"))
     return len(nomes)
 
 
