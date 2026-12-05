@@ -29,10 +29,24 @@ if TYPE_CHECKING:
 _log = obter("p3.executor")
 
 RAIZ = Path(__file__).resolve().parents[3]
-PASTA_CONSULTAS = RAIZ / "sql" / "consultas"
-PASTA_VIEWS = RAIZ / "sql" / "views"
-PASTA_INDICES = RAIZ / "sql" / "indices"
-PASTA_DDL = RAIZ / "sql" / "ddl"
+
+
+def _pasta_sql() -> Path:
+    """Onde estao os arquivos .sql.
+
+    No repositorio do P3, ficam em sql/ na raiz. Instalado como dependencia
+    (o P4 usa a base de teste daqui), o pacote leva uma copia em
+    sql_ecommerce/sql, porque a raiz do repositorio nao vem junto.
+    """
+    empacotada = Path(__file__).resolve().parents[1] / "sql"
+    return empacotada if empacotada.is_dir() else RAIZ / "sql"
+
+
+PASTA_SQL = _pasta_sql()
+PASTA_CONSULTAS = PASTA_SQL / "consultas"
+PASTA_VIEWS = PASTA_SQL / "views"
+PASTA_INDICES = PASTA_SQL / "indices"
+PASTA_DDL = PASTA_SQL / "ddl"
 
 
 @dataclass(frozen=True)

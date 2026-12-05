@@ -38,7 +38,10 @@ NOME_DE_TABELA = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 if TYPE_CHECKING:
     import duckdb
 
-PASTA_SQL = Path(__file__).resolve().parents[3] / "sql"
+_EMPACOTADA = Path(__file__).resolve().parents[1] / "sql"
+# Mesma regra do executor: a copia dentro do pacote quando instalado, a pasta
+# da raiz quando roda no proprio repositorio.
+PASTA_SQL = _EMPACOTADA if _EMPACOTADA.is_dir() else Path(__file__).resolve().parents[3] / "sql"
 
 
 def _dt(texto: str) -> datetime:
