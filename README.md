@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/CamilaRaimundo/p3-sql-analitico-ecommerce/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CamilaRaimundo/p3-sql-analitico-ecommerce/actions/workflows/ci.yml)
 
-Parte do [portfólio de BI e ciência de dados](https://github.com/CamilaRaimundo/portfolio-dados) de Camila Pereira Raimundo. Página do projeto no site: [camila-raimundo.vercel.app/p3](https://camila-raimundo.vercel.app/p3).
+Parte do [portfólio de BI e ciência de dados](https://github.com/CamilaRaimundo/portfolio-dados) de Camila Pereira Raimundo. Site do projeto: [camila-raimundo-p3.vercel.app](https://camila-raimundo-p3.vercel.app).
 
 Vinte e cinco consultas sobre dados de e-commerce brasileiro, do `SELECT`
 básico à janela acumulada, com duas delas existindo só para mostrar o erro
