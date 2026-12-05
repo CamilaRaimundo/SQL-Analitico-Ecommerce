@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>P3. SQL analítico sobre o e-commerce da Olist | Camila Pereira Raimundo</title>
-<meta name="description" content="SQL analítico sobre o e-commerce da Olist: O que o SQL responde sobre vendas, entrega e recompra, e quando índice ajuda?">
+<title>SQL Analítico em E-commerce | Camila Pereira Raimundo</title>
+<meta name="description" content="SQL Analítico em E-commerce: O que o SQL responde sobre vendas, entrega e recompra, e quando índice ajuda?">
 <link rel="preload" href="fontes/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -15,28 +15,27 @@
 <a class="pular" href="#conteudo">Pular para o projeto</a>
 <header class="topo">
   <div class="faixa">
-    <p class="subtitulo">Portfólio de BI e ciência de dados, trilha de BI</p>
-    <h1>P3. SQL analítico sobre o e-commerce da Olist</h1>
+    <p class="subtitulo">Portfólio de Ciência de Dados, análise e engenharia de dados</p>
+    <h1>SQL Analítico em E-commerce</h1>
     <p class="apresentacao">Projeto de Camila Pereira Raimundo. O gráfico e os números abaixo são gerados do resultado que o próprio projeto gravou ao rodar, sem número digitado à mão.</p>
-    <p class="acoes"><a class="botao" href="https://github.com/CamilaRaimundo/p3-sql-analitico-ecommerce">Ver o código no GitHub</a> <a class="link" href="https://camila-raimundo.vercel.app">Todos os projetos</a> <a class="link" href="https://www.linkedin.com/in/camila-pereira-raimundo">LinkedIn</a></p>
+    <p class="acoes"><a class="botao" href="https://github.com/CamilaRaimundo/SQL-Analitico-Ecommerce">Ver o código no GitHub</a> <a class="link" href="https://camila-raimundo.vercel.app">Todos os projetos</a> <a class="link" href="https://www.linkedin.com/in/camila-pereira-raimundo">LinkedIn</a></p>
   </div>
 </header>
 <main id="conteudo">
   <section class="faixa" aria-label="Projeto">
     
-<article class="projeto" id="p3" aria-labelledby="titulo-p3">
+<article class="projeto" id="sql-analitico-ecommerce" aria-labelledby="titulo-sql-analitico-ecommerce">
   <div class="projeto-texto">
-    <p class="codigo">P3</p>
-    <h3 id="titulo-p3">SQL analítico sobre o e-commerce da Olist</h3>
+    <h3 id="titulo-sql-analitico-ecommerce">SQL Analítico em E-commerce</h3>
     <p class="pergunta">O que o SQL responde sobre vendas, entrega e recompra, e quando índice ajuda?</p>
     <p><span class="selo">Dados simulados</span> <span class="fonte">Esquema e proporções do dataset público da Olist (CC BY-NC-SA 4.0)</span></p>
     <dl class="numeros"><div class="numero"><dt>25</dt><dd>consultas, do básico a janela e coorte</dd></div><div class="numero"><dt>25,2x</dt><dd>mais rápida com índice na melhor consulta pontual</dd></div><div class="numero"><dt>±3,2%</dt><dd>de diferença nas 12 consultas de agregação: índice não ajuda nelas</dd></div></dl>
     <p class="achado">Índice serve para achar pouca coisa num monte de dado; para somar tudo, não adianta.</p>
     <ul class="ferramentas" aria-label="Ferramentas"><li>PostgreSQL</li><li>DuckDB</li><li>EXPLAIN ANALYZE</li><li>índice</li></ul>
-    <p class="acoes"><a class="link" href="https://github.com/CamilaRaimundo/p3-sql-analitico-ecommerce">Código do P3 no GitHub</a></p>
+    <p class="acoes"><a class="link" href="https://github.com/CamilaRaimundo/SQL-Analitico-Ecommerce">Código no GitHub</a></p>
   </div>
   <figure class="projeto-grafico">
-    <svg class="grafico" viewBox="0 0 560 256" role="img" aria-label="Ganho com índice nas consultas pontuais do P3"><title>Ganho com índice nas consultas pontuais do P3</title><desc>Barras com quantas vezes cada consulta pontual ficou mais rápida com índice.</desc><rect class="folha" x="0" y="0" width="560" height="256" fill="url(#mm)"/><text class="rotulo" x="16.0" y="30.0" text-anchor="start">avaliações com nota 1</text><rect class="barra" x="16" y="38" width="42.1" height="16"/><text class="valor" x="66.1" y="52.0" text-anchor="start">2,6x</text><text class="rotulo" x="16.0" y="82.0" text-anchor="start">buscar um pedido pelo cliente</text><rect class="barra" x="16" y="90" width="163.5" height="16"/><text class="valor" x="187.5" y="104.0" text-anchor="start">10,1x</text><text class="rotulo" x="16.0" y="134.0" text-anchor="start">itens de um produto</text><rect class="barra" x="16" y="142" width="299.5" height="16"/><text class="valor" x="323.5" y="156.0" text-anchor="start">18,5x</text><text class="rotulo" x="16.0" y="186.0" text-anchor="start">todos os pedidos de uma pessoa</text><rect class="barra destaque" x="16" y="194" width="408.0" height="16"/><text class="valor" x="432.0" y="208.0" text-anchor="start">25,2x</text><text class="anotacao" x="16.0" y="246.0" text-anchor="start">de 12,78 ms para 0,51 ms</text></svg>
+    <svg class="grafico" viewBox="0 0 560 256" role="img" aria-label="Ganho com índice nas consultas pontuais"><title>Ganho com índice nas consultas pontuais</title><desc>Barras com quantas vezes cada consulta pontual ficou mais rápida com índice.</desc><rect class="folha" x="0" y="0" width="560" height="256" fill="url(#mm)"/><text class="rotulo" x="16.0" y="30.0" text-anchor="start">avaliações com nota 1</text><rect class="barra" x="16" y="38" width="42.1" height="16"/><text class="valor" x="66.1" y="52.0" text-anchor="start">2,6x</text><text class="rotulo" x="16.0" y="82.0" text-anchor="start">buscar um pedido pelo cliente</text><rect class="barra" x="16" y="90" width="163.5" height="16"/><text class="valor" x="187.5" y="104.0" text-anchor="start">10,1x</text><text class="rotulo" x="16.0" y="134.0" text-anchor="start">itens de um produto</text><rect class="barra" x="16" y="142" width="299.5" height="16"/><text class="valor" x="323.5" y="156.0" text-anchor="start">18,5x</text><text class="rotulo" x="16.0" y="186.0" text-anchor="start">todos os pedidos de uma pessoa</text><rect class="barra destaque" x="16" y="194" width="408.0" height="16"/><text class="valor" x="432.0" y="208.0" text-anchor="start">25,2x</text><text class="anotacao" x="16.0" y="246.0" text-anchor="start">de 12,78 ms para 0,51 ms</text></svg>
     <details>
       <summary>Ver os números do gráfico</summary>
       <div class="tabela-rolagem"><table><tbody><tr><th scope="row">avaliações com nota 1</th><td>5,49 ms para 2,10 ms</td></tr><tr><th scope="row">buscar um pedido pelo cliente</th><td>5,71 ms para 0,57 ms</td></tr><tr><th scope="row">itens de um produto</th><td>8,70 ms para 0,47 ms</td></tr><tr><th scope="row">todos os pedidos de uma pessoa</th><td>12,78 ms para 0,51 ms</td></tr></tbody></table></div>
