@@ -48,6 +48,14 @@ PASTA_VIEWS = PASTA_SQL / "views"
 PASTA_INDICES = PASTA_SQL / "indices"
 PASTA_DDL = PASTA_SQL / "ddl"
 
+# As mesmas 25 consultas e o mesmo esquema em T-SQL, para o SQL Server. Ficam
+# numa pasta separada, e nao traduzidas na hora como no DuckDB, porque e o
+# arquivo .sql que vai para o banco de producao, e ele precisa poder ser
+# aberto, lido e executado como esta.
+PASTA_TSQL = PASTA_SQL / "tsql"
+PASTA_TSQL_CONSULTAS = PASTA_TSQL / "consultas"
+PASTA_TSQL_DDL = PASTA_TSQL / "ddl"
+
 
 @dataclass(frozen=True)
 class Consulta:
@@ -73,20 +81,23 @@ class Consulta:
         return achado.group(1).strip() if achado else "nao declarado"
 
 
-def listar() -> list[Consulta]:
+def listar(pasta: Path = PASTA_CONSULTAS) -> list[Consulta]:
     """Todas as consultas, em ordem numerica.
 
     A ordem vem do nome do arquivo, que comeca com dois digitos. Ordenar por
     nome funciona ate 99 consultas e dispensa um indice separado que alguem
     esqueceria de atualizar.
+
+    Por padrao le as consultas em PostgreSQL. Com ``PASTA_TSQL_CONSULTAS``, le
+    as mesmas 25 escritas em T-SQL.
     """
     consultas: list[Consulta] = []
-    for caminho in sorted(PASTA_CONSULTAS.glob("*.sql")):
+    for caminho in sorted(pasta.glob("*.sql")):
         numero = int(caminho.stem.split("_")[0])
         nome = caminho.stem.split("_", 1)[1]
         consultas.append(Consulta(numero, nome, caminho, caminho.read_text(encoding="utf-8")))
     if not consultas:
-        raise FileNotFoundError(f"nenhuma consulta em {PASTA_CONSULTAS}")
+        raise FileNotFoundError(f"nenhuma consulta em {pasta}")
     return consultas
 
 
@@ -151,6 +162,16 @@ def rodar_no_postgres(motor: Engine, consulta: Consulta) -> pd.DataFrame:
     Este e o teste que importa: o arquivo .sql roda como esta, no banco para o
     qual foi escrito.
     """
+    return rodar_no_motor(motor, consulta)
+
+
+def rodar_no_sqlserver(motor: Engine, consulta: Consulta) -> pd.DataFrame:
+    """Executa a versao T-SQL da consulta no SQL Server, sem traducao."""
+    return rodar_no_motor(motor, consulta)
+
+
+def rodar_no_motor(motor: Engine, consulta: Consulta) -> pd.DataFrame:
+    """Executa o arquivo como esta, em qualquer banco com motor SQLAlchemy."""
     from sqlalchemy import text
 
     with motor.connect() as conexao:

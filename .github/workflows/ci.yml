@@ -2,6 +2,7 @@
 #
 # qualidade    lint, formato, mypy --strict e testes rápidos com cobertura
 # integracao   PostgreSQL de verdade em contêiner
+# sqlserver    as 25 consultas em T-SQL contra SQL Server 2022 em contêiner
 # seguranca    segredo no histórico, dependência com falha conhecida e SAST
 # workflows    actionlint e zizmor sobre os próprios workflows
 #
@@ -109,6 +110,53 @@ jobs:
           PGHOST: localhost
           PGPORT: "55432"
         run: uv run pytest -m "not live and not sqlserver" --cov --cov-report=term
+
+  sqlserver:
+    name: T-SQL do P3 no SQL Server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Bi_Local_Dev_2026!"
+          MSSQL_PID: Developer
+        ports: ["51433:1433"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Bi_Local_Dev_2026! -C -Q 'SELECT 1'"
+          --health-interval 10s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+
+      - name: Driver ODBC do SQL Server
+        run: |
+          curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo tee /etc/apt/trusted.gpg.d/microsoft.asc > /dev/null
+          curl -fsSL https://packages.microsoft.com/config/ubuntu/24.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+          sudo apt-get update
+          sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18
+
+      - name: Sincronizar dependências
+        run: |
+          uv python install 3.12
+          uv sync --all-groups
+
+      # MSSQL_OBRIGATORIO faz o teste falhar, em vez de pular, se o banco não
+      # responder. Sem isso, um contêiner que não subiu deixaria o job verde.
+      - name: As 25 consultas em T-SQL no SQL Server real
+        env:
+          MSSQL_HOST: localhost
+          MSSQL_PORT: "51433"
+          MSSQL_OBRIGATORIO: "1"
+        run: uv run pytest -m sqlserver -v
 
   seguranca:
     name: Segredos, dependências e SAST

@@ -6,7 +6,8 @@ Parte do [portfólio de BI e ciência de dados](https://github.com/CamilaRaimund
 
 Vinte e cinco consultas sobre dados de e-commerce brasileiro, do `SELECT`
 básico à janela acumulada, com duas delas existindo só para mostrar o erro
-que não dá erro.
+que não dá erro. Escritas em PostgreSQL e portadas para T-SQL, e testadas nos
+dois bancos de verdade, em contêiner.
 
 > **Fonte:** Brazilian E-Commerce Public Dataset by Olist, no Kaggle.
 > Licença CC BY-NC-SA 4.0, uso não comercial com atribuição.
@@ -37,6 +38,7 @@ flowchart LR
     A[25 arquivos .sql<br/>PostgreSQL] --> B[Executor]
     B --> C[DuckDB<br/>testes rápidos]
     B --> D[PostgreSQL 18<br/>testes de integração]
+    T[25 arquivos .sql<br/>T-SQL] --> S[SQL Server 2022<br/>testes de integração]
     E[Base de teste<br/>8 pedidos] --> C
     F[Base em escala<br/>50 mil pedidos] --> D
     D --> G[EXPLAIN ANALYZE<br/>antes e depois]
@@ -115,6 +117,36 @@ Três views que impedem o erro em vez de documentá-lo:
 - `vw_receita_mensal` é construída sobre a primeira, para a regra de "o que é
   receita" morar num lugar só.
 
+## SQL Server (T-SQL)
+
+As 25 consultas também existem em T-SQL, em [`sql/tsql`](sql/tsql), com o
+esquema próprio. Não é tradução feita na hora: são arquivos para abrir e rodar
+no SQL Server, cada um com um comentário dizendo o que mudou e por quê.
+
+O que mais mudou, e que cai em entrevista:
+
+- **`TIMESTAMP` não é data no SQL Server.** É sinônimo de `ROWVERSION`. O DDL
+  usa `DATETIME2(0)`.
+- **`AVG` de coluna inteira devolve inteiro.** A média de itens por pedido
+  viraria 1 em vez de 1,33. Toda média de inteiro converte para decimal antes.
+- **`PERCENTILE_CONT` só existe como janela.** A mediana sai de uma CTE com
+  `OVER ()`.
+- **Sem `GROUP BY 1`.** A expressão calculada vem de um `CROSS APPLY` e é
+  usada pelo nome no `SELECT`, no `GROUP BY` e no `ORDER BY`.
+- **Diferença de datas** por `DATEDIFF_BIG(SECOND, ...)`, e não
+  `DATEDIFF(DAY, ...)`, que conta meias-noites e não dias inteiros.
+- **Dia da semana** por `(DATEPART(WEEKDAY, x) + @@DATEFIRST - 1) % 7`, que dá
+  0 para domingo seja qual for o idioma do login.
+
+O job `sqlserver` do CI sobe o SQL Server 2022 em contêiner, cria o esquema,
+carrega a mesma base de teste e roda as 25. O resultado de cada uma é
+comparado com o da versão PostgreSQL, e os números calculados à mão (receita,
+ticket, fan-out de 19,82%, recompra de 20%) são conferidos de novo. Em 23
+consultas o resultado bate valor a valor. Nas consultas 14 (RFM, com `NTILE`) e
+21 (`ROW_NUMBER` sobre receita), há empate, e cada banco desempata do seu
+jeito, sem nenhum dos dois estar errado. Nelas o teste confere colunas e
+número de linhas.
+
 ## Como rodar
 
 ```bash
@@ -129,6 +161,10 @@ docker compose up -d
 uv run p3 preparar --pedidos 50000
 uv run p3 rodar 1 --postgres
 uv run python scripts/medir_otimizacao.py
+
+# Com SQL Server de verdade (precisa do ODBC Driver 18)
+docker compose up -d sqlserver
+uv run pytest -m sqlserver
 ```
 
 Para usar o dataset real da Olist:
@@ -142,21 +178,24 @@ desse download.
 
 ## Testes
 
-**874 testes, 96% de cobertura de linha e de ramo.**
+**1.101 testes. A suíte com PostgreSQL tem 95,30% de cobertura de linha e de
+ramo.**
 
 | Tipo | Quantidade | O que verifica |
 | --- | --- | --- |
-| SQL | 491 | Cada consulta contra valor calculado à mão, e as regras do conjunto |
-| Unitário | 257 | Executor, tradução, fixture e gerador em escala |
-| Integração | 101 | As 25 no PostgreSQL real, views, índices, EXPLAIN |
+| SQL | 626 | Cada consulta contra valor calculado à mão, as regras do conjunto e os arquivos T-SQL |
+| Unitário | 263 | Executor, tradução, fixture, gerador em escala e medidor |
+| Integração, PostgreSQL | 101 | As 25 no PostgreSQL real, views, índices, EXPLAIN |
+| Integração, SQL Server | 86 | As 25 em T-SQL no SQL Server real, comparadas com a versão PostgreSQL |
 | CLI | 25 | Os quatro comandos |
 
 ```bash
-uv run pytest -m "not integration"   # rápidos
-docker compose up -d && uv run pytest
+uv run pytest -m "not integration"                   # rápidos
+docker compose up -d && uv run pytest -m "not sqlserver"
+uv run pytest -m sqlserver                            # precisa do ODBC Driver 18
 ```
 
-Três defeitos reais foram encontrados pelos testes:
+Quatro defeitos reais foram encontrados pelos testes:
 
 1. **Ordenação não determinística na consulta 03.** Dois status com a mesma
    contagem saíam em ordem diferente no PostgreSQL e no DuckDB. Em relatório
@@ -166,13 +205,18 @@ Três defeitos reais foram encontrados pelos testes:
 3. **Teste instável de desempenho.** Exigir ganho de tempo acima de 20%
    falhava uma vez a cada três execuções. A asserção virou a mudança de plano
    do otimizador, que é determinística.
+4. **O medidor recusava todas as consultas.** A trava de segurança exigia que
+   o texto começasse com `SELECT` ou `WITH`, e toda consulta do catálogo abre
+   com o comentário da pergunta de negócio. Só apareceu quando a integração
+   com PostgreSQL rodou pela primeira vez no CI. O comentário agora sai antes
+   da conferência, que continua aceitando um único comando de leitura.
 
 ## Limitações
 
 - A base de teste tem 8 pedidos. Ela serve para conferir resultado, não para
   medir desempenho; a de 50 mil existe para isso.
-- As consultas são PostgreSQL. Rodar no DuckDB exige tradução em dois pontos,
-  documentada no executor e testada.
+- As consultas são PostgreSQL, com a versão T-SQL em `sql/tsql`. Rodar no
+  DuckDB exige tradução em dois pontos, documentada no executor e testada.
 - A base em escala é sintética, com proporções do dataset real. Para rodar
   sobre o dado real da Olist, baixe pelo script.
 - Dois bancos devolvem tipos diferentes para a mesma coluna: `NUMERIC` vira

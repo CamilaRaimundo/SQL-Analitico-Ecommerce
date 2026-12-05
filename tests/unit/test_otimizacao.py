@@ -156,6 +156,27 @@ class TestDefesaDoMedidor:
             with pytest.raises(ComandoRecusado):
                 _so_leitura(perigoso)
 
+    def test_aceita_a_consulta_do_catalogo_que_abre_com_comentario(self):
+        from sql_ecommerce.application.executor import listar
+        from sql_ecommerce.application.otimizacao import _so_leitura
+
+        for consulta in listar():
+            assert _so_leitura(consulta.sql).upper().startswith(("SELECT", "WITH"))
+
+    def test_comentario_nao_esconde_comando_perigoso(self):
+        import pytest
+
+        from sql_ecommerce.application.otimizacao import ComandoRecusado, _so_leitura
+
+        assert _so_leitura("-- pergunta; com ponto e virgula\nSELECT 1") == "SELECT 1"
+        assert _so_leitura("SELECT '--x' AS y") == "SELECT '--x' AS y"
+        for perigoso in (
+            "-- so comentario\nDELETE FROM t",
+            "SELECT 1 /* */; DROP TABLE t",
+        ):
+            with pytest.raises(ComandoRecusado):
+                _so_leitura(perigoso)
+
     def test_nome_de_indice_fora_do_padrao_e_recusado(self):
         import pytest
         from sqlalchemy import create_engine
