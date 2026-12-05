@@ -122,7 +122,6 @@ número plausível.
 ### Passo 1: rodar e ler
 
 ```bash
-cd p3-sql-analitico-ecommerce
 uv run p3 listar-consultas
 uv run p3 rodar 18
 uv run p3 rodar 25

@@ -1,5 +1,9 @@
 # P3. SQL analítico e otimização
 
+[![CI](https://github.com/CamilaRaimundo/p3-sql-analitico-ecommerce/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/CamilaRaimundo/p3-sql-analitico-ecommerce/actions/workflows/ci.yml)
+
+Parte do [portfólio de BI e ciência de dados](https://github.com/CamilaRaimundo/portfolio-dados) de Camila Pereira Raimundo. Página do projeto no site: [camila-raimundo.vercel.app/p3](https://camila-raimundo.vercel.app/p3).
+
 Vinte e cinco consultas sobre dados de e-commerce brasileiro, do `SELECT`
 básico à janela acumulada, com duas delas existindo só para mostrar o erro
 que não dá erro.
@@ -114,8 +118,7 @@ Três views que impedem o erro em vez de documentá-lo:
 ## Como rodar
 
 ```bash
-uv sync --all-packages --all-groups
-cd p3-sql-analitico-ecommerce
+uv sync --all-groups
 
 uv run p3 listar-consultas       # as 25, com nível e pergunta
 uv run p3 rodar 18               # a do fan-out, na base de teste
@@ -149,8 +152,8 @@ desse download.
 | CLI | 25 | Os quatro comandos |
 
 ```bash
-uv run pytest p3-sql-analitico-ecommerce -m "not integration"   # rápidos
-docker compose up -d && uv run pytest p3-sql-analitico-ecommerce
+uv run pytest -m "not integration"   # rápidos
+docker compose up -d && uv run pytest
 ```
 
 Três defeitos reais foram encontrados pelos testes:
