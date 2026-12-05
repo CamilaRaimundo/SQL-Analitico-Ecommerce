@@ -17,6 +17,8 @@ dependencies = [
     "duckdb>=1.1",
     "SQLAlchemy>=2.0",
     "psycopg[binary]>=3.2",
+    # Driver do SQL Server. Precisa do ODBC Driver 18 instalado no sistema.
+    "pyodbc>=5.2",
     "typer>=0.15",
     "rich>=13.9",
     "pandera>=0.22",
@@ -62,6 +64,7 @@ testpaths = ["tests"]
 addopts = "-q --strict-markers --strict-config --import-mode=importlib"
 markers = [
     "integration: precisa de banco em container (docker compose up -d)",
+    "sqlserver: precisa de SQL Server em container e do ODBC Driver 18; roda no job sqlserver do CI",
     "live: chama API real na internet; pula sem credencial e diz o motivo",
     "slow: leva mais de alguns segundos",
 ]
