@@ -117,12 +117,37 @@ class ComandoRecusado(ValueError):
     """SQL fora do formato que o medidor aceita."""
 
 
+def _sem_comentarios(sql: str) -> str:
+    """Tira os comentários de linha (``--``) fora de texto entre aspas.
+
+    Toda consulta do catálogo abre com um bloco de comentário que explica a
+    pergunta de negócio. Sem tirar o comentário, a conferência de leitura
+    recusava todas elas, e o ";" de um comentário passaria por comando extra.
+    """
+    saida: list[str] = []
+    dentro_de_aspas = False
+    i = 0
+    while i < len(sql):
+        caractere = sql[i]
+        if caractere == "'":
+            dentro_de_aspas = not dentro_de_aspas
+        elif not dentro_de_aspas and sql.startswith("--", i):
+            fim = sql.find("\n", i)
+            if fim == -1:
+                break
+            i = fim
+            continue
+        saida.append(caractere)
+        i += 1
+    return "".join(saida)
+
+
 def _so_leitura(sql: str) -> str:
     """EXPLAIN não aceita parâmetro, então o texto entra no comando. Por isso só
     passa um único comando de leitura: SELECT ou WITH, sem ponto e vírgula no
     meio. As consultas vêm do catálogo versionado em sql/consultas, mas a
     defesa fica no código, não na suposição de que a origem é confiável."""
-    limpo = sql.strip().rstrip(";").strip()
+    limpo = _sem_comentarios(sql).strip().rstrip(";").strip()
     if not LEITURA.match(limpo) or ";" in limpo:
         raise ComandoRecusado("o medidor só aceita um comando SELECT ou WITH")
     return limpo
