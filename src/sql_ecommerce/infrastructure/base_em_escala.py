@@ -30,7 +30,7 @@ if TYPE_CHECKING:
     import duckdb
     from sqlalchemy import Engine
 
-_log = obter("p3.escala")
+_log = obter("sql_ecommerce.escala")
 
 # Proporcoes observadas no dataset da Olist.
 FRACAO_ENTREGUE = 0.97

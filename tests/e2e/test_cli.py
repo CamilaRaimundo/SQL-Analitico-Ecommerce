@@ -1,4 +1,4 @@
-"""Testes da linha de comando do P3."""
+"""Testes da linha de comando do SQL Analítico."""
 
 from __future__ import annotations
 

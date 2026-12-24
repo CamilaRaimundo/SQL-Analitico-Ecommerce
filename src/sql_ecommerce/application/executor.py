@@ -26,7 +26,7 @@ if TYPE_CHECKING:
     import duckdb
     from sqlalchemy import Engine
 
-_log = obter("p3.executor")
+_log = obter("sql_ecommerce.executor")
 
 RAIZ = Path(__file__).resolve().parents[3]
 
@@ -34,8 +34,8 @@ RAIZ = Path(__file__).resolve().parents[3]
 def _pasta_sql() -> Path:
     """Onde estao os arquivos .sql.
 
-    No repositorio do P3, ficam em sql/ na raiz. Instalado como dependencia
-    (o P4 usa a base de teste daqui), o pacote leva uma copia em
+    No repositorio do SQL Analítico, ficam em sql/ na raiz. Instalado como dependencia
+    (o Analytics Engineering usa a base de teste daqui), o pacote leva uma copia em
     sql_ecommerce/sql, porque a raiz do repositorio nao vem junto.
     """
     empacotada = Path(__file__).resolve().parents[1] / "sql"

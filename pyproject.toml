@@ -1,4 +1,4 @@
-# P3: SQL analitico e otimizacao sobre dados publicos de e-commerce.
+# SQL analitico e otimizacao sobre dados publicos de e-commerce.
 #
 # O centro deste projeto nao e o Python: sao os 25 arquivos em sql/consultas.
 # O Python existe para executar essas consultas contra um banco e comparar o
@@ -8,7 +8,7 @@
 [project]
 name = "sql-ecommerce"
 version = "1.0.0"
-description = "P3: 25 consultas analiticas sobre o dataset publico da Olist"
+description = "25 consultas analiticas sobre o dataset publico da Olist"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "shared",
@@ -31,7 +31,7 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/sql_ecommerce"]
 
-# Os .sql vao dentro do pacote: quem instala o P3 como dependencia (o P4)
+# Os .sql vao dentro do pacote: quem instala o SQL Analítico como dependencia (o Analytics Engineering)
 # precisa do esquema e das consultas, e a raiz do repositorio nao vem junto.
 [tool.hatch.build.targets.wheel.force-include]
 "sql" = "sql_ecommerce/sql"
@@ -42,7 +42,7 @@ packages = ["src/sql_ecommerce"]
 shared = { git = "https://github.com/CamilaRaimundo/Biblioteca-Comum", tag = "v1.0.0" }
 
 [project.scripts]
-p3 = "sql_ecommerce.cli:app"
+sql-ecommerce = "sql_ecommerce.cli:app"
 
 [tool.coverage.run]
 omit = ["*/tests/*", "*/__main__.py", "*/conftest.py"]
