@@ -1,10 +1,10 @@
-"""Linha de comando do P3.
+"""Linha de comando do SQL Analítico.
 
-p3 listar                     mostra as 25 consultas com nivel e pergunta
-p3 rodar 12                   executa uma consulta e imprime o resultado
-p3 preparar --pedidos 50000   cria o esquema e carrega a base no PostgreSQL
-p3 medir                      roda EXPLAIN ANALYZE antes e depois dos indices
-p3 conferir                   roda as 25 e diz quais devolveram linha
+sql-ecommerce listar                     mostra as 25 consultas com nivel e pergunta
+sql-ecommerce rodar 12                   executa uma consulta e imprime o resultado
+sql-ecommerce preparar --pedidos 50000   cria o esquema e carrega a base no PostgreSQL
+sql-ecommerce medir                      roda EXPLAIN ANALYZE antes e depois dos indices
+sql-ecommerce conferir                   roda as 25 e diz quais devolveram linha
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from sql_ecommerce.application.executor import (
 from sql_ecommerce.infrastructure.fixture import carregar_no_duckdb
 
 app = typer.Typer(
-    help="P3: 25 consultas analíticas sobre o dataset público da Olist.",
+    help="25 consultas analíticas sobre o dataset público da Olist.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -53,7 +53,7 @@ def principal(
 @app.command()
 def listar_consultas() -> None:
     """Mostra as 25 consultas, com nível e pergunta de negócio."""
-    tabela = Table(title="Consultas do P3")
+    tabela = Table(title="Consultas do SQL Analítico")
     tabela.add_column("#", justify="right")
     tabela.add_column("Nível")
     tabela.add_column("Pergunta")
@@ -64,7 +64,7 @@ def listar_consultas() -> None:
 
 
 @app.command()
-@medir("p3", "rodar")
+@medir("sql_ecommerce", "rodar")
 def rodar(
     numero: Annotated[int, typer.Argument(help="Número da consulta, de 1 a 25")],
     postgres: Annotated[

@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 
     from sql_ecommerce.application.executor import Consulta
 
-_log = obter("p3.otimizacao")
+_log = obter("sql_ecommerce.otimizacao")
 
 REPETICOES = 5
 DESCARTAR_PRIMEIRA = True

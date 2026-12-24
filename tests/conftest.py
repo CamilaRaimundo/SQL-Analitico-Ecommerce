@@ -1,4 +1,4 @@
-"""Fixtures do P3.
+"""Fixtures do SQL Analítico.
 
 A base de teste é pequena e montada em memória, então gerar uma vez por
 sessão deixa a suíte em poucos segundos mesmo rodando 25 consultas várias
