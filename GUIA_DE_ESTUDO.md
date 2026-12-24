@@ -1,4 +1,4 @@
-# Guia de estudo do P3
+# Guia de estudo do SQL Analítico
 
 SQL é o que mais aparece em teste técnico de BI, e é onde a maioria dos
 candidatos júnior trava. Este guia tem o que você precisa conseguir explicar,
@@ -122,9 +122,9 @@ número plausível.
 ### Passo 1: rodar e ler
 
 ```bash
-uv run p3 listar-consultas
-uv run p3 rodar 18
-uv run p3 rodar 25
+uv run sql-ecommerce listar-consultas
+uv run sql-ecommerce rodar 18
+uv run sql-ecommerce rodar 25
 ```
 
 Leia o comentário de cabeçalho de cada consulta antes de olhar o SQL. Ele
@@ -148,8 +148,8 @@ mudou. Depois desfaça.
 
 ```bash
 docker compose up -d
-uv run p3 preparar --pedidos 50000
-uv run p3 rodar 1 --postgres
+uv run sql-ecommerce preparar --pedidos 50000
+uv run sql-ecommerce rodar 1 --postgres
 ```
 
 ### Passo 4: medir você mesma
@@ -196,7 +196,7 @@ Essas quatro coisas você já faz neste projeto. Numa prova, faça igual.
 
 1. **Plano de execução.** Saber ler `EXPLAIN` separa quem escreve SQL de quem
    entende SQL. Comece pelos planos já gerados em `docs/otimizacao.md`.
-2. **Modelagem dimensional.** Os capítulos 1 e 2 do Kimball. O P1 usa modelo
+2. **Modelagem dimensional.** Os capítulos 1 e 2 do Kimball. O MIS de Recuperação de Crédito usa modelo
    estrela e fica muito mais fácil depois.
 3. **Window functions além do básico:** `FIRST_VALUE`, `NTH_VALUE`, e frames
    com `RANGE` em vez de `ROWS`.

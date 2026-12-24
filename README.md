@@ -15,6 +15,8 @@ dois bancos de verdade, em contêiner.
 > dos 120 MB. Veja [como baixar](#como-rodar).
 > Os testes rodam contra uma base pequena com valores conhecidos.
 
+![Índice serve para achar pouca coisa num monte de dado; para somar tudo, não adianta.](docs/resultado.png)
+
 ## O que este projeto tem de diferente
 
 Quase todo portfólio de SQL mostra consultas que rodam. Este mostra duas
@@ -123,7 +125,7 @@ As 25 consultas também existem em T-SQL, em [`sql/tsql`](sql/tsql), com o
 esquema próprio. Não é tradução feita na hora: são arquivos para abrir e rodar
 no SQL Server, cada um com um comentário dizendo o que mudou e por quê.
 
-O que mais mudou, e que cai em entrevista:
+O que mais mudou de um banco para o outro:
 
 - **`TIMESTAMP` não é data no SQL Server.** É sinônimo de `ROWVERSION`. O DDL
   usa `DATETIME2(0)`.
@@ -152,14 +154,14 @@ número de linhas.
 ```bash
 uv sync --all-groups
 
-uv run p3 listar-consultas       # as 25, com nível e pergunta
-uv run p3 rodar 18               # a do fan-out, na base de teste
-uv run p3 conferir               # roda as 25
+uv run sql-ecommerce listar-consultas       # as 25, com nível e pergunta
+uv run sql-ecommerce rodar 18               # a do fan-out, na base de teste
+uv run sql-ecommerce conferir               # roda as 25
 
 # Com PostgreSQL de verdade
 docker compose up -d
-uv run p3 preparar --pedidos 50000
-uv run p3 rodar 1 --postgres
+uv run sql-ecommerce preparar --pedidos 50000
+uv run sql-ecommerce rodar 1 --postgres
 uv run python scripts/medir_otimizacao.py
 
 # Com SQL Server de verdade (precisa do ODBC Driver 18)
